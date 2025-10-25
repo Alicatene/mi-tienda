@@ -1,0 +1,63 @@
+
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String   @db.VarChar(100)
+  email     String   @db.VarChar(100) @unique
+  password  String   @db.VarChar(255)
+  rol       Rol      @default(USER)
+  createdAt DateTime @default(now())
+
+  pedidos   Pedido[]
+}
+
+model Producto {
+  id        Int      @id @default(autoincrement())
+  nombre    String   @db.VarChar(100)
+  descripcion String
+  precio    Decimal  @db.Decimal(10,2)
+  stock     Int
+  imagenUrl String?  @db.VarChar(255)
+  createdAt DateTime @default(now())
+
+  items     PedidoItem[]
+}
+
+model Pedido {
+  id        Int           @id @default(autoincrement())
+  usuarioId Int
+  total     Decimal       @db.Decimal(10,2)
+  estado    EstadoPedido
+  createdAt DateTime      @default(now())
+  usuario   Usuario       @relation(fields: [usuarioId], references: [id])
+  items     PedidoItem[]  @relation("PedidoItems")
+}
+
+model PedidoItem {
+  id         Int      @id @default(autoincrement())
+  pedidoId   Int
+  productoId Int
+  cantidad   Int
+  pedido     Pedido   @relation(fields: [pedidoId], references: [id], name: "PedidoItems")
+  producto   Producto @relation(fields: [productoId], references: [id])
+}
+
+enum EstadoPedido {
+  PENDIENTE
+  COMPLETADO
+}
+
+enum Rol {
+  USER
+  ADMIN
+}
